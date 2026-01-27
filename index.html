@@ -1,0 +1,180 @@
+{% extends "base.html" %} {% block title %}Social Media Insights - Analyze Profiles{% endblock %} {% block head %}
+<style>
+     :root {
+        --github-bg: #0d1117;
+        --github-card-bg: #161b22;
+        --github-text: #c9d1d9;
+        --twitter-blue: #1da1f2;
+        --github-border: #30363d;
+    }
+    
+    body {
+        background-color: var(--github-bg);
+        color: var(--github-text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+    }
+    
+    .search-section {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        background-color: var(--github-bg);
+    }
+    
+    .search-card {
+        background-color: var(--github-card-bg);
+        border: 1px solid var(--github-border);
+        border-radius: 6px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        padding: 2rem;
+        transition: all 0.3s ease;
+    }
+    
+    .search-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .form-label {
+        color: var(--github-text);
+        font-weight: 600;
+    }
+    
+    .form-control,
+    .form-select {
+        background-color: #21262d;
+        border-color: var(--github-border);
+        color: var(--github-text);
+    }
+    
+    .form-control:focus,
+    .form-select:focus {
+        background-color: #21262d;
+        border-color: var(--twitter-blue);
+        box-shadow: 0 0 0 0.25rem rgba(29, 161, 242, 0.25);
+        color: var(--github-text);
+    }
+    
+    .advanced-options {
+        background-color: #21262d;
+        border-radius: 6px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+        border: 1px solid var(--github-border);
+    }
+    
+    .btn-primary {
+        background-color: var(--twitter-blue);
+        border-color: var(--twitter-blue);
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        background-color: #1991da;
+        border-color: #1991da;
+    }
+    
+    .sample-usernames {
+        margin-top: 2rem;
+        text-align: center;
+    }
+    
+    .sample-username {
+        background-color: #21262d;
+        color: var(--twitter-blue);
+        margin: 0.5rem;
+        padding: 0.5rem 1rem;
+        border-radius: 20px;
+        display: inline-block;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .sample-username:hover {
+        background-color: var(--twitter-blue);
+        color: white;
+    }
+</style>
+{% endblock %} {% block content %}
+<div class="search-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="search-card">
+                    <h2 class="text-center mb-4">
+                        <i class="fab fa-twitter me-2"></i> Social Media Profile Analysis
+                    </h2>
+
+                    <form id="profile-search-form" action="/analyze" method="post">
+                        <div class="mb-3">
+                            <label for="platform" class="form-label">Platform</label>
+                            <select name="platform" id="platform" class="form-select">
+                                    <option value="twitter">Twitter</option>
+                                    <option value="instagram">Instagram</option>
+                                    <option value="linkedin">LinkedIn</option>
+                                </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label">Username</label>
+                            <div class="input-group">
+                                <span class="input-group-text">@</span>
+                                <input type="text" name="username" id="username" class="form-control" placeholder="Enter username" required autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="advanced-options">
+                            <h5 class="mb-3 text-white">Advanced Options</h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Analysis Depth</label>
+                                    <select name="analysis_depth" class="form-select">
+                                            <option value="quick">Quick Scan</option>
+                                            <option value="comprehensive">Comprehensive</option>
+                                            <option value="deep">Deep Analysis</option>
+                                        </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Time Range</label>
+                                    <select name="time_range" class="form-select">
+                                            <option value="30d">Last 30 Days</option>
+                                            <option value="90d">Last 90 Days</option>
+                                            <option value="365d">Last Year</option>
+                                        </select>
+                                </div>
+                            </div>
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input" id="include_replies" name="include_replies">
+                                <label class="form-check-label" for="include_replies">Include Replies</label>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg px-5">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Analyze Profile
+                                </button>
+                        </div>
+                    </form>
+
+                    <div class="sample-usernames mt-4">
+                        <h6 class="text-muted mb-3">Try These Usernames</h6>
+                        {% for username in usernames %}
+                        <span class="sample-username" onclick="document.getElementById('username').value='{{ username }}'">
+                                @{{ username }}
+                            </span> {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('profile-search-form').addEventListener('submit', function() {
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Analyzing...';
+        submitBtn.disabled = true;
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+{% block title %}Analysis Results for {{ username }}{% endblock %}
+{% block head %}
+<style>
+     :root {
+        --github-bg: #0d1117;
+        --github-card-bg: #161b22;
+        --github-text: #c9d1d9;
+        --twitter-blue: #1da1f2;
+        --github-border: #30363d;
+    }
+    
+    body {
+        background-color: var(--github-bg);
+        color: var(--github-text);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+    }
+    
+    .card {
+        background-color: var(--github-card-bg);
+        border: 1px solid var(--github-border);
+        color: var(--github-text);
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-header {
+        background-color: #21262d;
+        border-bottom: 1px solid var(--github-border);
+        color: var(--github-text);
+        font-weight: 600;
+    }
+    
+    .graph-container {
+        height: 300px;
+        margin-bottom: 30px;
+    }
+    
+    .tweet-item {
+        background-color: #21262d;
+        border-color: var(--github-border) !important;
+        color: var(--github-text);
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border-radius: 6px;
+    }
+    
+    .text-muted {
+        color: #8b949e !important;
+    }
+    .tweet-metadata {
+        display: block;
+        margin-top: 0.5rem;
+        color: #8b949e;
+    }
+    
+    .metadata-tag {
+        position: relative;
+        display: inline-block;
+        padding: 0 4px;
+        border-radius: 3px;
+        transition: all 0.3s ease;
+    }
+    
+    .interest-tag {
+        background-color: rgba(29, 161, 242, 0.1);
+        color: #1da1f2;
+    }
+    
+    .sentiment-tag {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .positive-sentiment {
+        color: #2ecc71;
+        background-color: rgba(46, 204, 113, 0.1);
+    }
+    
+    .negative-sentiment {
+        color: #e74c3c;
+        background-color: rgba(231, 76, 60, 0.1);
+    }
+    
+    .neutral-sentiment {
+        color: #95a5a6;
+        background-color: rgba(149, 165, 166, 0.1);
+    }
+    
+    .metadata-tag::before {
+        content: '';
+        position: absolute;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        opacity: 0.5;
+        transition: opacity 0.3s ease;
+    }
+    
+    .metadata-tag:hover {
+        transform: translateY(-1px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="text-center mb-4 text-white">
+        <i class="fab fa-twitter me-2"></i> Analysis for @{{ username }}
+    </h2>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Personality Traits</div>
+                <div class="card-body">
+                    <div class="graph-container">
+                        <canvas id="personalityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Sentiment Distribution</div>
+                <div class="card-body">
+                    <div class="graph-container">
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">Top Interests</div>
+        <div class="card-body">
+            <div class="graph-container">
+                <canvas id="interestsChart"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header">Engagement Suggestions</div>
+        <div class="card-body">
+            <ul class="list-group">
+                {% for suggestion in suggestions %}
+                <li class="list-group-item" style="background-color: #21262d; color: var(--github-text); border-color: var(--github-border);">
+                    {{ suggestion }}
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">Tweets</div>
+        <div class="card-body">
+            {% for tweet in tweets %}
+            <div class="tweet-item border rounded">
+                <p>{{ tweet.text }}</p>
+                <small class="tweet-metadata">
+                    <span class="metadata-tag interest-tag">
+                        Interest: {{ tweet.interest|capitalize }}
+                    </span> | 
+                    <span class="metadata-tag sentiment-tag">
+                        Sentiment: 
+                        <span class="positive-sentiment">
+                            Positive: {{ "%.2f"|format(tweet.sentiment.positive) }}
+                        </span>, 
+                        <span class="negative-sentiment">
+                            Negative: {{ "%.2f"|format(tweet.sentiment.negative) }}
+                        </span>
+                    </span>
+                </small>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const darkBlueShades = [
+            'rgba(54, 162, 235, 0.6)',   // Bright blue
+            'rgba(29, 161, 242, 0.6)',   // Twitter blue
+            'rgba(33, 150, 243, 0.6)'    // Material blue
+        ];
+        const darkRedShades = [
+            'rgba(255, 99, 132, 0.6)',   // Soft red
+            'rgba(244, 67, 54, 0.6)',    // Material red
+            'rgba(233, 30, 99, 0.6)'     // Pink-red
+        ];
+        const darkNeutralShades = [
+            'rgba(201, 203, 207, 0.6)',  // Light gray
+            'rgba(117, 117, 117, 0.6)',  // Dark gray
+            'rgba(158, 158, 158, 0.6)'   // Medium gray
+        ];
+
+        // Personality Traits Chart
+        new Chart(document.getElementById('personalityChart'), {
+            type: 'radar',
+            data: {
+                labels: [
+                    {% for trait in personality.personality_traits.keys() %}
+                    '{{ trait|capitalize }}',
+                    {% endfor %}
+                ],
+                datasets: [{
+                    label: 'Personality Traits',
+                    data: [
+                        {% for score in personality.personality_traits.values() %}
+                        {{ "%.2f"|format(score) }},
+                        {% endfor %}
+                    ],
+                    backgroundColor: darkBlueShades[0],
+                    borderColor: darkBlueShades[1],
+                    pointBackgroundColor: darkBlueShades[2]
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    r: {
+                        beginAtZero: true,
+                        max: 1,
+                        ticks: {
+                            color: '#c9d1d9',
+                            backdropColor: '#161b22'
+                        },
+                        pointLabels: {
+                            color: '#c9d1d9'
+                        },
+                        grid: {
+                            color: 'rgba(255,255,255,0.1)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#c9d1d9'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Sentiment Distribution Chart
+        new Chart(document.getElementById('sentimentChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Positive', 'Negative', 'Neutral'],
+                datasets: [{
+                    data: [
+                        {{ "%.2f"|format(personality.sentiment_profile.positive * 100) }},
+                        {{ "%.2f"|format(personality.sentiment_profile.negative * 100) }},
+                        {{ "%.2f"|format(personality.sentiment_profile.neutral * 100) }}
+                    ],
+                    backgroundColor: [
+                        darkBlueShades[0],    // Positive
+                        darkRedShades[0],     // Negative
+                        darkNeutralShades[0]  // Neutral
+                    ]
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#c9d1d9'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Top Interests Chart
+        new Chart(document.getElementById('interestsChart'), {
+            type: 'bar',
+            data: {
+                labels: [
+                    {% for interest in personality.top_interests %}
+                    '{{ interest|capitalize }}',
+                    {% endfor %}
+                ],
+                datasets: [{
+                    label: 'Top Interests',
+                    data: [
+                        {% for _ in personality.top_interests %}
+                        1,  // Equal distribution for visual representation
+                        {% endfor %}
+                    ],
+                    backgroundColor: darkBlueShades[1]
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                scales: {
+                    x: {
+                        grid: {
+                            color: 'rgba(255,255,255,0.1)'
+                        },
+                        ticks: {
+                            color: '#c9d1d9'
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255,255,255,0.1)'
+                        },
+                        ticks: {
+                            color: '#c9d1d9'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

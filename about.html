@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}About Social Media Insights{% endblock %}
+
+{% block head %}
+<style>
+    .developers-section {
+        background-color: #f8f9fa;
+        padding: 50px 0;
+    }
+
+    .developer-card {
+        transition: all 0.3s ease;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+    }
+
+    .developer-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+
+    .developer-image {
+        height: 250px;
+        object-fit: cover;
+        width: 100%;
+    }
+
+    .developer-info {
+        padding: 20px;
+        text-align: center;
+        background-color: white;
+    }
+
+    .social-links {
+        display: flex;
+        justify-content: center;
+        margin-top: 15px;
+    }
+
+    .social-links a {
+        margin: 0 10px;
+        color: #6a11cb;
+        transition: color 0.3s ease;
+    }
+
+    .social-links a:hover {
+        color: #2575fc;
+    }
+
+    .page-header {
+        background-color: #1b2a39;
+        color: white;
+        padding: 50px 0;
+        text-align: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <h1>About Social Media Insights</h1>
+        <p>A cutting-edge platform for social media profile analysis</p>
+    </div>
+</div>
+
+<div class="developers-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12">
+                <h2 class="text-center mb-5">Our Development Team</h2>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="developer-card">
+                    <div class="developer-info">
+                        <h4>Sarvesh Hazare</h4>
+                        <p>ML Engineer </p>
+                        <div class="social-links">
+                            <a href="https://www.linkedin.com/in/8lue-wh4le5" title="LinkedIn"><i data-feather="linkedin"></i></a>
+                            <a href="#" title="GitHub"><i data-feather="github"></i></a>
+                            <a href="#" title="Twitter"><i data-feather="twitter"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="col-md-4 mb-4">
+                <div class="developer-card">
+                    <div class="developer-info">
+                        <h4>Bhairavnath Hake</h4>
+                        <p>Website Developer</p>
+                        <div class="social-links">
+                            <a href="https://linkedin.com/in/" title="LinkedIn"><i data-feather="linkedin"></i></a>
+                            <a href="#" title="GitHub"><i data-feather="github"></i></a>
+                            <a href="#" title="Twitter"><i data-feather="twitter"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="developer-card">
+                    <div class="developer-info">
+                        <h4>Rushikesh Dongre</h4>
+                        <p>Website Developer</p>
+                        <div class="social-links">
+                            <a href="https://www.linkedin.com/in/8lue-wh4le5" title="LinkedIn"><i data-feather="linkedin"></i></a>
+                            <a href="#" title="GitHub"><i data-feather="github"></i></a>
+                            <a href="#" title="Twitter"><i data-feather="twitter"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4 mb-4">
+                <div class="developer-card">
+                    <div class="developer-info">
+                        <h4>Rajash Apte</h4>
+                        <p>Python Dev</p>
+                        <div class="social-links">
+                            <a href="#" title="LinkedIn"><i data-feather="linkedin"></i></a>
+                            <a href="#" title="Dribbble"><i data-feather="dribbble"></i></a>
+                            <a href="#" title="Twitter"><i data-feather="twitter"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-5">
+            <div class="col-12 text-center">
+                <h3>Our Mission</h3>
+                <p class="lead">
+                    We aim to provide deep, meaningful insights into social media profiles 
+                    using advanced data analysis and machine learning techniques.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Feather icons initialization
+        feather.replace();
+    });
+</script>
+{% endblock %}
