@@ -6,6 +6,7 @@ import json
 from transformers import pipeline
 import nltk
 from nltk.sentiment import SentimentIntensityAnalyzer
+from tweetclaw_import import parse_tweetclaw_export
 
 
 nltk.download('vader_lexicon')
@@ -47,6 +48,23 @@ class UserDataGenerator:
             }
             tweets.append(tweet)
         
+        return tweets
+
+    def analyze_tweet_texts(self, texts):
+        """Analyze imported tweet text without generating synthetic examples"""
+        tweets = []
+        for text in texts:
+            sentiment = self.sentiment_analyzer.polarity_scores(text)
+            tweets.append({
+                'text': text,
+                'sentiment': {
+                    'positive': sentiment['pos'],
+                    'negative': sentiment['neg'],
+                    'neutral': sentiment['neu']
+                },
+                'interest': 'imported'
+            })
+
         return tweets
 
     def analyze_personality(self, tweets):
@@ -130,10 +148,20 @@ def index():
 def analyze_account():
     """Analyze Twitter account based on username"""
     username = request.form.get('username')
-    
+    tweetclaw_export = request.files.get('tweetclaw_export')
+
     try:
-        # Generate simulated tweet data
-        tweets = user_data_generator.generate_tweet_data(username)
+        # Prefer reviewed local exports when supplied, otherwise keep demo data.
+        if tweetclaw_export and tweetclaw_export.filename:
+            tweet_texts = parse_tweetclaw_export(
+                tweetclaw_export.read(),
+                tweetclaw_export.filename
+            )
+            if not tweet_texts:
+                raise ValueError("No tweet text found in the uploaded TweetClaw export.")
+            tweets = user_data_generator.analyze_tweet_texts(tweet_texts)
+        else:
+            tweets = user_data_generator.generate_tweet_data(username)
         
         # Perform personality insights
         personality_insights = user_data_generator.analyze_personality(tweets)
