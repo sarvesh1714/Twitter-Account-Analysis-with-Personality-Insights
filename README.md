@@ -15,6 +15,8 @@ Engagement analysis (likes, retweets, replies)
 
 Interactive Streamlit dashboard for visualization
 
+Optional TweetClaw export upload for reviewed Twitter/X tweet text
+
 
 🧠 Tech Stack
 
@@ -38,12 +40,28 @@ Data includes tweet text, engagement metrics, and metadata
 Preprocessing includes cleaning text and removing noise
 
 
+📥 Analyze Reviewed TweetClaw Exports
+
+If you collect Twitter/X posts with an approved OpenClaw workflow, export the
+reviewed TweetClaw results as JSON, JSONL, or CSV and upload the file from the
+Advanced Options section.
+
+Expected fields:
+
+- JSON or JSONL: `text`, `full_text`, `tweet_text`, `content`, or nested
+  `tweet.text`
+- CSV: a `text`, `full_text`, `tweet_text`, `content`, or `body` column
+
+This lets the dashboard analyze known tweet text without a live Twitter
+authorization step.
+
+
 
 ▶️ How to Run
 
 Clone the repository
 
-git clone https://github.com/your-username/twitter-personality-analysis.git
+git clone https://github.com/sarvesh1714/Twitter-Account-Analysis-with-Personality-Insights.git
 
 
 Install dependencies

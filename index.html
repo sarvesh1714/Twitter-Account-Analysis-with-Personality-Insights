@@ -105,7 +105,7 @@
                         <i class="fab fa-twitter me-2"></i> Social Media Profile Analysis
                     </h2>
 
-                    <form id="profile-search-form" action="/analyze" method="post">
+                    <form id="profile-search-form" action="/analyze" method="post" enctype="multipart/form-data">
                         <div class="mb-3">
                             <label for="platform" class="form-label">Platform</label>
                             <select name="platform" id="platform" class="form-select">
@@ -125,6 +125,11 @@
 
                         <div class="advanced-options">
                             <h5 class="mb-3 text-white">Advanced Options</h5>
+                            <div class="mb-3">
+                                <label for="tweetclaw_export" class="form-label">TweetClaw Export</label>
+                                <input type="file" name="tweetclaw_export" id="tweetclaw_export" class="form-control" accept=".json,.jsonl,.ndjson,.csv">
+                                <small class="text-muted">Optional JSON, JSONL, or CSV export with tweet text.</small>
+                            </div>
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label">Analysis Depth</label>
